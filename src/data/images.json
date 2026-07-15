@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1",
+    "image": "https://picsum.photos/id/10/800/600",
+    "title": "Forest Pathway",
+    "author": "Paul Jarvis",
+    "likes": 124,
+    "description": "A beautiful view of a pathway leading through a lush green forest with sunlight filtering through the trees."
+  },
+  {
+    "id": "2",
+    "image": "https://picsum.photos/id/20/800/600",
+    "title": "Desk Setup",
+    "author": "Vyacheslav Olianishyn",
+    "likes": 89,
+    "description": "An organized and clean workspace featuring a yellow-themed notebook, pen, and daily items."
+  },
+  {
+    "id": "3",
+    "image": "https://picsum.photos/id/30/800/600",
+    "title": "Coffee and Key",
+    "author": "Shae Cardenas",
+    "likes": 215,
+    "description": "A rustic wood table holding a classic key next to a freshly brewed cup of black coffee."
+  }
+]
