@@ -3,7 +3,7 @@ import { gql } from '@apollo/client';
 export const typeDefs = gql`
   type Image {
     id: ID!
-    image: String!
+    imageUrl: String!
     title: String!
     author: String!
     likes: Int!
@@ -11,7 +11,7 @@ export const typeDefs = gql`
   }
 
   type Query {
-    hello: String!
     images: [Image!]!
+    image(id: ID!): Image
   }
 `;

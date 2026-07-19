@@ -1,7 +1,7 @@
 [
   {
     "id": "1",
-    "image": "https://picsum.photos/id/10/800/600",
+    "imageUrl": "https://picsum.photos/seed/1/400/400",
     "title": "Forest Pathway",
     "author": "Paul Jarvis",
     "likes": 124,
@@ -9,7 +9,7 @@
   },
   {
     "id": "2",
-    "image": "https://picsum.photos/id/20/800/600",
+    "imageUrl": "https://picsum.photos/seed/2/400/400",
     "title": "Desk Setup",
     "author": "Vyacheslav Olianishyn",
     "likes": 89,
@@ -17,10 +17,50 @@
   },
   {
     "id": "3",
-    "image": "https://picsum.photos/id/30/800/600",
+    "imageUrl": "https://picsum.photos/seed/3/400/400",
     "title": "Coffee and Key",
     "author": "Shae Cardenas",
     "likes": 215,
     "description": "A rustic wood table holding a classic key next to a freshly brewed cup of black coffee."
+  },
+  {
+    "id": "4",
+    "imageUrl": "https://picsum.photos/seed/4/400/400",
+    "title": "Mountain Peaks",
+    "author": "Alejandro Escamilla",
+    "likes": 310,
+    "description": "Snow-covered peaks towering majestically over a deep, forested valley on a clear winter day."
+  },
+  {
+    "id": "5",
+    "imageUrl": "https://picsum.photos/seed/5/400/400",
+    "title": "Ocean Wave",
+    "author": "Jerry Sheldon",
+    "likes": 156,
+    "description": "A powerful wave curling elegantly in the turquoise ocean water just before crashing onto the shore."
+  },
+  {
+    "id": "6",
+    "imageUrl": "https://picsum.photos/seed/6/400/400",
+    "title": "Urban Skyline",
+    "author": "Niko photo",
+    "likes": 423,
+    "description": "A dramatic skyline showing skyscrapers reflecting the vibrant orange colors of a metropolitan sunset."
+  },
+  {
+    "id": "7",
+    "imageUrl": "https://picsum.photos/seed/7/400/400",
+    "title": "Desert Sunset",
+    "author": "Daniel Korpai",
+    "likes": 187,
+    "description": "Cactus silhouettes standing tall against the burning orange sky as the sun dips below the horizon."
+  },
+  {
+    "id": "8",
+    "imageUrl": "https://picsum.photos/seed/8/400/400",
+    "title": "Autumn Foliage",
+    "author": "Sven Scheuermeier",
+    "likes": 274,
+    "description": "Golden and crimson leaves covering a quiet park path, creating a beautiful autumn carpet."
   }
 ]
