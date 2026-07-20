@@ -1,9 +1,16 @@
-import React, { useEffect } from 'react';
-import { StyleSheet, Text, View, Button } from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { 
+  StyleSheet, 
+  View, 
+  FlatList, 
+  ActivityIndicator, 
+  Button, 
+  Text,
+  RefreshControl 
+} from 'react-native';
 import { useQuery } from '@apollo/client/react';
 import { GET_IMAGES } from '../../graphql/queries';
-import { useAppDispatch, useAppSelector } from '../../redux/hooks';
-import { toggleLike } from '../../redux/slices/likesSlice';
+import { ImageCard } from '../../components/ImageCard';
 
 interface ImageEntry {
   id: string;
@@ -18,62 +25,94 @@ interface GetImagesData {
 }
 
 export function GalleryScreen() {
-  // useQuery is a declarative Hook.
-  // Conceptually, it is equivalent to exposing a LiveData/StateFlow from an Android ViewModel
-  // and observing it in the Fragment/Activity, but here Apollo manages the lifecycle,
-  // network status, errors, and caching automatically under the hood.
-  // We type the hook with <GetImagesData> to ensure type safety, much like a Retrofit API call return type.
-  const { loading, error, data } = useQuery<GetImagesData>(GET_IMAGES);
+  // useQuery handles query lifecycle and caching. We get a `refetch` function that we can trigger
+  // manually to update the query and fetch new data, notifying subscribers.
+  const { loading, error, data, refetch } = useQuery<GetImagesData>(GET_IMAGES, {
+    notifyOnNetworkStatusChange: true,
+  });
 
-  // Hook for dispatching Redux actions (Android analogy: ViewModel method calls / StateFlow triggers)
-  const dispatch = useAppDispatch();
-  // Hook for observing slice of state (Android analogy: LiveData.observe() or StateFlow.collectAsState())
-  const likedImageIds = useAppSelector(state => state.likes.likedImageIds);
+  const [refreshing, setRefreshing] = useState(false);
 
-  // Log the returned data on successful mount or whenever data changes
-  useEffect(() => {
-    if (data) {
-      console.log('Successfully fetched images in GalleryScreen:', JSON.stringify(data, null, 2));
+  /**
+   * onRefresh - Pull-to-refresh handler.
+   * 
+   * Android Analogy: SwipeRefreshLayout.setOnRefreshListener.
+   * Instead of manually invoking an API callback, resetting adapter datasets, and calling 
+   * notifyDataSetChanged(), we call Apollo's `refetch()`.
+   * 
+   * What does refetch do under the hood?
+   * 1. Re-runs the GraphQL query against the client link (our SchemaLink resolvers).
+   * 2. Overwrites or merges the returned values in Apollo's local cache.
+   * 3. Because Apollo cache variables are reactive, it automatically broadcasts the changes 
+   *    to the subscribed component (GalleryScreen), triggering a re-render of only the modified components.
+   */
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await refetch();
+    } catch (e) {
+      console.error('Failed to refetch images:', e);
+    } finally {
+      setRefreshing(false);
     }
-  }, [data]);
+  }, [refetch]);
 
-  if (loading) {
+  // Loading state (only show full screen loading spinner on first load, not during pull-to-refresh)
+  if (loading && !refreshing && !data) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.text}>Loading...</Text>
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" color="#10B981" />
+        <Text style={styles.loadingText}>Loading Gallery...</Text>
       </View>
     );
   }
 
-  if (error) {
-    console.error('GraphQL Query Error in GalleryScreen:', error);
+  // Error state
+  if (error && !data) {
     return (
-      <View style={styles.container}>
-        <Text style={[styles.text, styles.errorText]}>Error: {error.message}</Text>
+      <View style={styles.centerContainer}>
+        <Text style={styles.errorText}>Failed to load images</Text>
+        <Text style={styles.errorSubText}>{error.message}</Text>
+        <View style={styles.retryButtonContainer}>
+          <Button title="Retry" onPress={() => refetch()} color="#10B981" />
+        </View>
       </View>
     );
   }
 
-  const imagesCount = data?.images?.length || 0;
+  const renderItem = ({ item }: { item: ImageEntry }) => {
+    // Android Analogy: RecyclerView.Adapter.onBindViewHolder.
+    // The ImageCard will bind and render this item.
+    return <ImageCard item={item} />;
+  };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>Gallery Screen</Text>
-      <Text style={styles.subtext}>Fetched {imagesCount} images successfully!</Text>
-
-      {/* Redux State Verification Container */}
-      <View style={styles.testContainer}>
-        <Text style={styles.testTitle}>Redux UI State Test (Likes)</Text>
-        <Text style={styles.testText}>Total Liked Images: {likedImageIds.length}</Text>
-        <Text style={styles.testSubText}>
-          Liked IDs: {likedImageIds.join(', ') || 'None'}
-        </Text>
-        <Button
-          title={likedImageIds.includes('1') ? "Unlike Image '1'" : "Like Image '1'"}
-          onPress={() => dispatch(toggleLike('1'))}
-          color="#10B981"
-        />
-      </View>
+      <FlatList
+        data={data?.images || []}
+        renderItem={renderItem}
+        /**
+         * Why keyExtractor is required?
+         * 
+         * Android Analogy: Stable IDs / DiffUtil.ItemCallback.areItemsTheSame.
+         * When updating or editing a list, React Native needs a way to track which items changed, 
+         * shifted, or were deleted. Using the unique image ID as the key allows FlatList to perform 
+         * efficient diffing and re-order components without destroying and re-creating items from scratch.
+         */
+        keyExtractor={item => item.id}
+        // Configures a grid layout, matching GridLayoutManager(context, 2)
+        numColumns={2}
+        contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl 
+            refreshing={refreshing} 
+            onRefresh={onRefresh} 
+            tintColor="#10B981" // iOS color
+            colors={['#10B981']} // Android color
+            progressBackgroundColor="#1E293B"
+          />
+        }
+      />
     </View>
   );
 }
@@ -81,46 +120,36 @@ export function GalleryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#0F172A', // Slate 900 - sleek dark mode background
+  },
+  centerContainer: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#121212', // Sleek dark mode background
+    backgroundColor: '#0F172A',
+    padding: 20,
   },
-  text: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#ffffff',
-    marginBottom: 8,
+  listContent: {
+    padding: 6,
   },
-  subtext: {
-    fontSize: 16,
-    color: '#10B981', // Clean emerald green color for success state
-    marginBottom: 20,
+  loadingText: {
+    marginTop: 12,
+    color: '#94A3B8',
+    fontSize: 14,
   },
   errorText: {
-    color: '#EF4444', // Red for errors
-  },
-  testContainer: {
-    marginTop: 20,
-    padding: 16,
-    borderRadius: 8,
-    backgroundColor: '#1F2937', // Dark gray box for verification UI
-    alignItems: 'center',
-    width: '80%',
-  },
-  testTitle: {
-    fontSize: 16,
+    color: '#EF4444',
+    fontSize: 18,
     fontWeight: 'bold',
-    color: '#F3F4F6',
-    marginBottom: 8,
   },
-  testText: {
+  errorSubText: {
+    color: '#64748B',
     fontSize: 14,
-    color: '#9CA3AF',
-    marginBottom: 4,
+    marginTop: 4,
+    textAlign: 'center',
   },
-  testSubText: {
-    fontSize: 12,
-    color: '#6B7280',
-    marginBottom: 12,
+  retryButtonContainer: {
+    marginTop: 16,
+    width: 120,
   },
 });

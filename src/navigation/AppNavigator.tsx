@@ -7,7 +7,7 @@ import { DetailsScreen } from '../screens/DetailsScreen';
 export type RootStackParamList = {
   Register: undefined;
   Gallery: undefined;
-  Details: undefined;
+  Details: { imageId: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
