@@ -1,8 +1,9 @@
-import React from 'react';
-import { StyleSheet, Text, View, Image, ActivityIndicator, Button } from 'react-native';
+import React, { useEffect } from 'react';
+import { StyleSheet, Text, View, ActivityIndicator, Button } from 'react-native';
 import { useQuery } from '@apollo/client/react';
+import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../navigation/AppNavigator';
+import { RootStackParamList } from '../../navigation/types';
 import { GET_IMAGE_DETAILS } from '../../graphql/queries';
 import { LikeButton } from '../../components/LikeButton';
 
@@ -22,19 +23,31 @@ interface GetImageDetailsData {
 type Props = NativeStackScreenProps<RootStackParamList, 'Details'>;
 
 export function DetailsScreen({ route }: Props) {
-  // Reading parameters passed via the navigation stack.
-  // Android Analogy: This is equivalent to retrieving bundle arguments from Safe Args:
-  // val imageId = args.imageId or reading intent.getStringExtra("imageId").
   const { imageId } = route.params;
 
-  // useQuery execution with variables.
-  // Apollo checks the cache. Because GET_IMAGES query fetched the image's id, imageUrl, title, 
-  // author, and likes, those properties are ALREADY in the normalized cache.
-  // However, the `description` field is missing from the cache. Apollo will therefore issue 
-  // a local schema request to fetch the missing details, then merge the fresh field back.
   const { loading, error, data, refetch } = useQuery<GetImageDetailsData>(GET_IMAGE_DETAILS, {
     variables: { id: imageId },
   });
+
+  // Animated Shared Values for entrance transition
+  const imageScale = useSharedValue(0.95);
+  const imageOpacity = useSharedValue(0);
+
+  // Bind animation styles to the UI thread
+  const imageAnimatedStyle = useAnimatedStyle(() => {
+    return {
+      opacity: imageOpacity.value,
+      transform: [{ scale: imageScale.value }],
+    };
+  });
+
+  // Trigger animations when data is loaded successfully
+  useEffect(() => {
+    if (data?.image) {
+      imageScale.value = withSpring(1, { damping: 15, stiffness: 100 });
+      imageOpacity.value = withTiming(1, { duration: 300 });
+    }
+  }, [data, imageScale, imageOpacity]);
 
   if (loading) {
     return (
@@ -61,7 +74,12 @@ export function DetailsScreen({ route }: Props) {
 
   return (
     <View style={styles.container}>
-      <Image source={{ uri: image.imageUrl }} style={styles.image} resizeMode="cover" />
+      {/* Animated image representing shared element transition entry animation */}
+      <Animated.Image 
+        source={{ uri: image.imageUrl }} 
+        style={[styles.image, imageAnimatedStyle]} 
+        resizeMode="cover" 
+      />
       <View style={styles.contentContainer}>
         <Text style={styles.title}>{image.title}</Text>
         <Text style={styles.author}>by {image.author}</Text>

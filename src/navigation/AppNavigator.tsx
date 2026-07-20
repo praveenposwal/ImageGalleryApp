@@ -3,12 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RegisterScreen } from '../screens/RegisterScreen';
 import { GalleryScreen } from '../screens/GalleryScreen';
 import { DetailsScreen } from '../screens/DetailsScreen';
-
-export type RootStackParamList = {
-  Register: undefined;
-  Gallery: undefined;
-  Details: { imageId: string };
-};
+import { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
