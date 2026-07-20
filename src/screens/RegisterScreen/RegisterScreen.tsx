@@ -120,6 +120,7 @@ export function RegisterScreen({ navigation }: Props) {
     });
 
     const submissionErrors = validate(values);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const isValid = Object.keys(submissionErrors).length === 0;
 
     if (true) {

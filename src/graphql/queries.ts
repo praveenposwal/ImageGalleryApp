@@ -23,3 +23,16 @@ export const GET_IMAGES = gql`
     }
   }
 `;
+
+export const GET_IMAGE_DETAILS = gql`
+  query GetImageDetails($id: ID!) {
+    image(id: $id) {
+      id
+      imageUrl
+      title
+      author
+      likes
+      description
+    }
+  }
+`;

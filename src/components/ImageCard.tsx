@@ -3,8 +3,7 @@ import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { useAppDispatch, useAppSelector } from '../redux/hooks';
-import { toggleLike } from '../redux/slices/likesSlice';
+import { LikeButton } from './LikeButton';
 
 interface ImageCardProps {
   item: {
@@ -19,47 +18,17 @@ interface ImageCardProps {
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Gallery'>;
 
 /**
- * ImageCard - Grid list item component.
+ * ImageCard Component - Grid Item
  * 
- * Why React.memo?
- * Android Analogy: In a RecyclerView, when state changes, RecyclerView recycling mechanism ensures 
- * only updated rows are rebinded. React, by default, will trigger a re-render of *all* items in the list 
- * if the parent (GalleryScreen) re-renders (e.g. during a page-level state update).
- * Wrapping ImageCard in React.memo forces a shallow comparison of its props. If the `item` prop does 
- * not change, React will completely bypass re-rendering this card. This mimics RecyclerView's ViewHolder 
- * binding efficiency.
+ * Notice that we've refactored the Like Button logic out of this card.
+ * Instead of keeping duplicate state/dispatch hooks here, we delegate that work to
+ * the `<LikeButton>` component. This cleans up our props and styles.
  */
 export const ImageCard = React.memo(({ item }: ImageCardProps) => {
   const navigation = useNavigation<NavigationProp>();
-  const dispatch = useAppDispatch();
-  
-  /**
-   * Why read Redux likes state inside the card rather than passing it as a prop from GalleryScreen?
-   * 
-   * Localized Subscriptions:
-   * If we passed `isLiked` as a prop from GalleryScreen, then toggling a single like would change 
-   * GalleryScreen's state/props. This would cause GalleryScreen to force a re-evaluation of *every* 
-   * item in the FlatList.
-   * By calling `useAppSelector` directly inside the ImageCard, this component establishes a direct 
-   * subscription to the Redux store for its specific image ID. When `likedImageIds` updates:
-   * 1. React-Redux evaluates the selector for every card.
-   * 2. For cards that don't match the toggled ID, the selector returns the same value (false/true). 
-   *    React-Redux skips rendering them.
-   * 3. ONLY the card that was toggled receives a new boolean value, triggering a re-render of just 
-   *    that card. This is highly efficient.
-   */
-  const isLiked = useAppSelector(state => state.likes.likedImageIds.includes(item.id));
-  
-  // Combined client + server state
-  const currentLikesCount = isLiked ? item.likes + 1 : item.likes;
 
   const handleCardPress = () => {
-    // Android Analogy: Intent intent = new Intent(context, DetailsActivity::class.java).putExtra("imageId", item.id)
     navigation.navigate('Details', { imageId: item.id });
-  };
-
-  const handleLikePress = () => {
-    dispatch(toggleLike(item.id));
   };
 
   return (
@@ -72,17 +41,9 @@ export const ImageCard = React.memo(({ item }: ImageCardProps) => {
         <Text style={styles.author} numberOfLines={1}>
           by {item.author}
         </Text>
-        
-        <TouchableOpacity 
-          style={[styles.likeButton, isLiked && styles.likeButtonActive]} 
-          onPress={handleLikePress}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.heartIcon}>{isLiked ? '❤️' : '🤍'}</Text>
-          <Text style={[styles.likeCount, isLiked && styles.likeCountActive]}>
-            {currentLikesCount}
-          </Text>
-        </TouchableOpacity>
+        <View style={styles.buttonWrapper}>
+          <LikeButton imageId={item.id} likes={item.likes} />
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -94,7 +55,7 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     margin: 6,
-    backgroundColor: '#1E293B', // Rich, modern dark slate card background
+    backgroundColor: '#1E293B', // Modern slate dark card color
     borderRadius: 8,
     overflow: 'hidden',
     elevation: 3,
@@ -105,8 +66,8 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
-    aspectRatio: 1, // Forces the image to remain perfectly square, avoiding layout distortion
-    backgroundColor: '#334155', // Placeholder slate color
+    aspectRatio: 1,
+    backgroundColor: '#334155',
   },
   infoContainer: {
     padding: 10,
@@ -121,29 +82,7 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
     marginTop: 2,
   },
-  likeButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  buttonWrapper: {
     marginTop: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-    borderRadius: 6,
-    backgroundColor: '#334155',
-    alignSelf: 'flex-start',
-  },
-  likeButtonActive: {
-    backgroundColor: '#FCA5A5', // Light red background when liked
-  },
-  heartIcon: {
-    fontSize: 14,
-  },
-  likeCount: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: '#94A3B8',
-    marginLeft: 6,
-  },
-  likeCountActive: {
-    color: '#EF4444', // Vibrant red text color when liked
   },
 });
