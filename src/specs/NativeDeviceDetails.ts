@@ -18,6 +18,8 @@ export interface Spec extends TurboModule {
     osVersion: string;
     batteryLevel: number;
   }>;
+
+  openHelloNativeScreen(): void;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('DeviceDetails');

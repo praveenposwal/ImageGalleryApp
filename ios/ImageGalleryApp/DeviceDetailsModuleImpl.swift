@@ -49,4 +49,16 @@ class DeviceDetailsModuleImpl: NSObject {
       ])
     }
   }
+  
+  @objc func openHelloNativeScreen() {
+    DispatchQueue.main.async {
+      guard let rootVC = UIApplication.shared.connectedScenes
+        .compactMap({ ($0 as? UIWindowScene)?.keyWindow?.rootViewController })
+        .first else { return }
+
+      let helloVC = HelloNativeViewController()
+      helloVC.modalPresentationStyle = .fullScreen
+      rootVC.present(helloVC, animated: true)
+    }
+  }
 }

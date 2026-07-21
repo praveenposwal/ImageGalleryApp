@@ -27,4 +27,5 @@
 @interface DeviceDetailsModuleImpl : NSObject
 - (void)getDeviceInfoWithResolve:(void (^)(NSDictionary<NSString *, id> *))resolve
                           reject:(void (^)(NSString *, NSString *))reject;
+- (void)openHelloNativeScreen;
 @end

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0C80B921A6F3F58F76C31292 /* libPods-ImageGalleryApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-ImageGalleryApp.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		7053A3CC300F6C960031E7B1 /* HelloNativeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7053A3CB300F6C900031E7B1 /* HelloNativeViewController.swift */; };
 		70554D46300E50D200F37D95 /* DeviceDetailsModuleImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70554D45300E50D200F37D95 /* DeviceDetailsModuleImpl.swift */; };
 		70D6C8DB300F474500BA822E /* DeviceDetailsModule.mm in Sources */ = {isa = PBXBuildFile; fileRef = 70D6C8D8300F474500BA822E /* DeviceDetailsModule.mm */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
@@ -24,6 +25,8 @@
 		3B4392A12AC88292D35C810B /* Pods-ImageGalleryApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ImageGalleryApp.debug.xcconfig"; path = "Target Support Files/Pods-ImageGalleryApp/Pods-ImageGalleryApp.debug.xcconfig"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-ImageGalleryApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ImageGalleryApp.release.xcconfig"; path = "Target Support Files/Pods-ImageGalleryApp/Pods-ImageGalleryApp.release.xcconfig"; sourceTree = "<group>"; };
 		5DCACB8F33CDC322A6C60F78 /* libPods-ImageGalleryApp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ImageGalleryApp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		7053A3CA300F5D610031E7B1 /* DeviceDetailsModuleImplBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DeviceDetailsModuleImplBridge.h; sourceTree = "<group>"; };
+		7053A3CB300F6C900031E7B1 /* HelloNativeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelloNativeViewController.swift; sourceTree = "<group>"; };
 		70554D45300E50D200F37D95 /* DeviceDetailsModuleImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DeviceDetailsModuleImpl.swift; path = ImageGalleryApp/DeviceDetailsModuleImpl.swift; sourceTree = "<group>"; };
 		70554D47300E525C00F37D95 /* ImageGalleryApp-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "ImageGalleryApp-Bridging-Header.h"; path = "ImageGalleryApp/ImageGalleryApp-Bridging-Header.h"; sourceTree = "<group>"; };
 		70D6C8D8300F474500BA822E /* DeviceDetailsModule.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = DeviceDetailsModule.mm; path = ImageGalleryApp/DeviceDetailsModule.mm; sourceTree = "<group>"; };
@@ -47,6 +50,8 @@
 		13B07FAE1A68108700A75B9A /* ImageGalleryApp */ = {
 			isa = PBXGroup;
 			children = (
+				7053A3CB300F6C900031E7B1 /* HelloNativeViewController.swift */,
+				7053A3CA300F5D610031E7B1 /* DeviceDetailsModuleImplBridge.h */,
 				70D6C8D8300F474500BA822E /* DeviceDetailsModule.mm */,
 				70554D47300E525C00F37D95 /* ImageGalleryApp-Bridging-Header.h */,
 				70554D45300E50D200F37D95 /* DeviceDetailsModuleImpl.swift */,
@@ -262,6 +267,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7053A3CC300F6C960031E7B1 /* HelloNativeViewController.swift in Sources */,
 				70D6C8DB300F474500BA822E /* DeviceDetailsModule.mm in Sources */,
 				70554D46300E50D200F37D95 /* DeviceDetailsModuleImpl.swift in Sources */,
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,

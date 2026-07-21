@@ -42,6 +42,12 @@ class DeviceDetailsModule(reactContext: ReactApplicationContext) : NativeDeviceD
         }
     }
 
+    override fun openHelloNativeScreen() {
+        val intent = Intent(reactApplicationContext, HelloNativeActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        reactApplicationContext.startActivity(intent)
+    }
+
     /**
      * Fetches current battery level percentage using Android's BatteryManager.
      */
