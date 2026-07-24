@@ -123,7 +123,7 @@ export function RegisterScreen({ navigation }: Props) {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const isValid = Object.keys(submissionErrors).length === 0;
 
-    if (true) {
+    if (isValid) {
       console.log('Registration Success! Data:', values);
       navigation.navigate('Gallery');
     } else {
